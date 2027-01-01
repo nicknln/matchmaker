@@ -9,7 +9,7 @@ const pages: { title: string; text: string }[] = [
   { title: 'One person,\nat a time.', text: 'Your matchmakers introduce you to one person at a time, so you can give each match your full attention.' },
   { title: 'Chosen for you\nby matchmakers.', text: 'They look for someone who fits what you’re hoping for, then send you their profile.' },
   { title: 'See each profile\nonce, for 5 minutes.', text: 'Take your time to read it. Profiles are private: nothing in the app can be screenshotted.' },
-  { title: 'Say if you’re\ninterested.', text: 'Tap Interested or Not for me. If you’re not interested, the other person is never told.' },
+  { title: 'Say if you’re\ninterested.', text: 'Tap Interested or Not for me. If you give a reason, only your matchmakers will see it.' },
   { title: 'Chat when you\nboth say yes.', text: 'A private chat opens for the two of you. Take it at your own pace.' },
 ];
 export default function How() {

@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ScreenshotGuard } from '../src/guard';
 import { AppProvider } from '../src/store';
 import { C } from '../src/theme';
 
@@ -22,6 +23,7 @@ export default function RootLayout() {
           <Stack.Screen name="profile" options={{ gestureEnabled: false }} />
           <Stack.Screen name="matched" options={{ gestureEnabled: false, animation: 'fade' }} />
         </Stack>
+        <ScreenshotGuard />
       </AppProvider>
     </SafeAreaProvider>
   );

@@ -5,11 +5,11 @@ import Svg, { Circle } from 'react-native-svg';
 import HassanPicture from '../assets/Hassan.png';
 import ZahraPicture from '../assets/Zahra.png';
 import { Icon, type IconName } from './icons';
+import type { Person } from './people';
 import { FIVE_MINUTES, useApp, useTimeLeft, type Message } from './store';
 import { C, F, shadow } from './theme';
 
 const pressed = (state: PressableStateCallbackType): ViewStyle => ({ opacity: state.pressed ? 0.7 : 1 });
-export type Person = 'Zahra' | 'Hassan';
 export const people: Record<Person, ImageSourcePropType> = { Zahra: ZahraPicture, Hassan: HassanPicture };
 
 type TProps = TextProps & { size?: number; w?: keyof typeof F; color?: string; center?: boolean };

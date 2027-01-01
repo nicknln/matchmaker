@@ -7,7 +7,7 @@ import { C } from '../src/theme';
 import { Heading, LinkRow, Page, Rows, RowText, Section, TextButton } from '../src/ui';
 
 export default function Settings() {
-  const { phone, signOut } = useApp();
+  const { phone, reset } = useApp();
   return (
     <Page back={goBack}>
       <Heading>Settings</Heading>
@@ -24,7 +24,7 @@ export default function Settings() {
         <LinkRow key="t" title="Terms and privacy" detail="How we use your data" onPress={() => router.push('/terms')} />,
       ]}</Rows>
       <View style={{ height: 12 }} />
-      <TextButton title="Sign out" icon="out" onPress={() => { signOut(); resetTo('/welcome'); }} />
+      <TextButton title="Sign out" icon="out" onPress={() => { resetTo('/welcome'); reset(); }} />
       <TextButton title="Delete account" icon="bin" color={C.danger} onPress={() => router.push('/delete')} />
     </Page>
   );
