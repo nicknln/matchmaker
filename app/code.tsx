@@ -1,17 +1,19 @@
 import { router } from 'expo-router';
 import { TextInput, View } from 'react-native';
 import { goBack, resetTo } from '../src/nav';
+import type { Person } from '../src/people';
 import { useApp } from '../src/store';
 import { C } from '../src/theme';
 import { CTA, Heading, Note, Page, Sub, T, TextButton } from '../src/ui';
 
 export default function Code() {
-  const { phone, code, setCode, loadDemo, setHome } = useApp();
-  const signInAsMember = () => { loadDemo(); setHome('newProfile'); resetTo('/home'); };
+  const { phone, code, setCode, signInDemo } = useApp();
+  const signInAs = (person: Person) => { signInDemo(person); resetTo('/home'); };
   return (
     <Page back={goBack} footer={<>
       <CTA title="Verify" disabled={code.length < 6} onPress={() => router.push('/consent')} />
-      <TextButton title="Demo: sign in as an existing member" onPress={signInAsMember} />
+      <TextButton title="Demo: sign in as Zahra (answers second)" onPress={() => signInAs('Zahra')} />
+      <TextButton title="Demo: sign in as Hassan (answers first)" onPress={() => signInAs('Hassan')} />
     </>}>
       <Heading size={30} style={{ marginTop: 20 }}>Enter the code.</Heading>
       <Sub style={{ marginVertical: 10 }}>{`We sent a 6-digit code by text message to ${phone}.`}</Sub>

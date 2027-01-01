@@ -35,7 +35,7 @@ export default function Selfie() {
         </Svg>
         <View style={{ zIndex: 1 }}><Icon name="person" size={90} color={C.crimson} /></View>
       </View>
-      <Sub center style={{ marginTop: 20 }}>A short video helps matchmakers check your photos are really you. It isn’t shown to anyone else.</Sub>
+      <Sub center style={{ marginTop: 20 }}>We compare this video with your ID and your photos, to check they’re really you. It isn’t shown to matches.</Sub>
     </Page>
   );
 }

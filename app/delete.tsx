@@ -9,7 +9,7 @@ import { Card, CTA, Heading, Page, Pair, Pill, Popup, Sub, T, TextButton } from 
 
 const points: string[] = ['Any active match ends. The other person sees “This match has ended”.', 'Your profile and photos are deleted straight away.', 'Past matches stay, shown to others as “Deleted member”.', 'Your subscription isn’t cancelled. Cancel it in the App Store or Google Play.'];
 export default function Delete() {
-  const { deleteAccount } = useApp();
+  const { reset } = useApp();
   const [confirming, setConfirming] = useState(false);
   return (
     <Page back={goBack} footer={<>
@@ -19,7 +19,7 @@ export default function Delete() {
       <Popup centered>
         <Heading size={24} center>Delete for good?</Heading>
         <Sub center style={{ marginTop: 6 }}>This can’t be undone. You’ll be signed out.</Sub>
-        <Pair><Pill title="Keep account" outlined onPress={() => router.back()} /><Pill title="Delete" icon="bin" color={C.danger} onPress={() => { resetTo('/welcome'); deleteAccount(); }} /></Pair>
+        <Pair><Pill title="Keep account" outlined onPress={() => router.back()} /><Pill title="Delete" icon="bin" color={C.danger} onPress={() => { resetTo('/welcome'); reset(); }} /></Pair>
       </Popup>
     )}>
       <Heading style={{ marginBottom: 14 }}>{'Delete your\naccount?'}</Heading>

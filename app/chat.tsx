@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useRef, useState, type ReactNode } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { Keyboard, Pressable, ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { Circles } from '../src/art';
 import { Icon, type IconName } from '../src/icons';
@@ -20,20 +20,25 @@ function Option({ title, icon, danger = false, onPress }: { title: string; icon:
 const Privacy = () => <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}><Icon name="lock" size={15} color={C.muted} /><T size={12.5} color={C.muted}>Matchmakers read this chat only if it’s reported.</T></View>;
 
 export default function Chat() {
-  const { messages, draft, setDraft, typing, send, endMatch } = useApp();
+  const { messages, draft, setDraft, typing, send, endMatch, match, home, notice, clearNotice } = useApp();
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [reason, setReason] = useState('');
   const list = useRef<ScrollViewInstance>(null);
   const open = (next: Sheet) => { Keyboard.dismiss(); setSheet(next); };
   const close = () => setSheet(null);
+  useFocusEffect(useCallback(() => {
+    if (home === 'matched') return;
+    if (notice === 'ended') clearNotice();
+    resetTo({ pathname: '/result/[kind]', params: { kind: 'ended' } });
+  }, [home, notice, clearNotice]));
   const lastMine = messages.findLast((m) => m.mine);
 
   const popups: Record<Sheet, ReactNode> = {
     options: (
       <Popup>
-        <Heading size={26} style={{ marginBottom: 16 }}>Your chat with Hassan</Heading>
+        <Heading size={26} style={{ marginBottom: 16 }}>{`Your chat with ${match}`}</Heading>
         <Rows>{[
-          <Option key="r" title="Report this chat" icon="flag" danger onPress={() => { close(); router.push('/report'); }} />,
+          <Option key="r" title="Report this chat" icon="flag" danger onPress={() => { close(); router.push({ pathname: '/report', params: { from: 'chat' } }); }} />,
           <Option key="e" title="End match" icon="broken" danger onPress={() => setSheet('end')} />,
           <Option key="c" title="Chat with your matchmakers" icon="chat" onPress={() => resetTo('/support')} />,
         ]}</Rows>
@@ -43,9 +48,9 @@ export default function Chat() {
     end: (
       <Popup>
         <Heading size={26}>End this match?</Heading>
-        <Sub style={{ marginVertical: 10 }}>Hassan will see “This match has ended”. Tell your matchmakers why; only they will see it.</Sub>
+        <Sub style={{ marginVertical: 10 }}>{`${match} will see “This match has ended”. Tell your matchmakers why; only they will see it.`}</Sub>
         <Reasons options={['Different goals', 'Not what I expected', 'Other']} value={reason} onChange={setReason} />
-        <Pair><Pill title="Keep match" outlined onPress={close} /><Pill title="End match" icon="broken" color={C.danger} onPress={() => { endMatch(); resetTo({ pathname: '/result/[kind]', params: { kind: 'ended' } }); }} /></Pair>
+        <Pair><Pill title="Keep match" outlined onPress={close} /><Pill title="End match" icon="broken" color={C.danger} onPress={endMatch} /></Pair>
       </Popup>
     ),
     contact: (
@@ -63,12 +68,12 @@ export default function Chat() {
       <View style={{ flex: 1, paddingHorizontal: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8 }}>
           <RoundButton icon="back" label="Back" onPress={() => resetTo('/matches')} />
-          <View style={{ flex: 1, height: 48, borderRadius: 24, backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 2 }}><Avatar name="Hassan" size={44} /><View><T w="semi" style={{ lineHeight: 19 }}>Hassan</T><T size={12} color={C.muted} style={{ lineHeight: 16 }}>Matched today</T></View></View>
+          <View style={{ flex: 1, height: 48, borderRadius: 24, backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 2 }}><Avatar name={match} size={44} /><View><T w="semi" style={{ lineHeight: 19 }}>{match}</T><T size={12} color={C.muted} style={{ lineHeight: 16 }}>Matched today</T></View></View>
           <RoundButton icon="dots" label="More options" onPress={() => open('options')} />
         </View>
         {messages.length === 0 ? (
           <View style={{ flex: 1 }}>
-            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Circles width={190} /><Heading size={26} center style={{ marginTop: 20 }}>It’s a match!</Heading><Sub center>Say salaam to Hassan.</Sub></View>
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Circles width={190} /><Heading size={26} center style={{ marginTop: 20 }}>It’s a match!</Heading><Sub center>{`Say salaam to ${match}.`}</Sub></View>
             <Privacy />
           </View>
         ) : (
@@ -76,10 +81,10 @@ export default function Chat() {
             <Privacy />
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><View style={{ flex: 1, height: 1, backgroundColor: C.line }} /><T size={13} w="semi" color={C.muted}>Today</T><View style={{ flex: 1, height: 1, backgroundColor: C.line }} /></View>
             {messages.map((m) => <Bubble key={m.id} message={m} seen={m.id === lastMine?.id && m.seen} />)}
-            {typing && <T size={13} color={C.muted}>Hassan is typing…</T>}
+            {typing && <T size={13} color={C.muted}>{`${match} is typing…`}</T>}
           </ScrollView>
         )}
-        <Composer placeholder="Write to Hassan" value={draft} onChange={setDraft} onSend={() => (looksLikeContact(draft) ? open('contact') : send())} />
+        <Composer placeholder={`Write to ${match}`} value={draft} onChange={setDraft} onSend={() => (looksLikeContact(draft) ? open('contact') : send())} />
       </View>
     </Screen>
   );

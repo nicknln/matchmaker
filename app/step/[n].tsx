@@ -10,7 +10,7 @@ export default function Step() {
   const n = Math.min(12, Math.max(1, Number(params.n) || 1));
   const step = steps[n - 1];
   const complete = useComplete(step.group);
-  const next = () => (n === 12 ? router.push('/selfie') : router.push({ pathname: '/step/[n]', params: { n: String(n + 1) } }));
+  const next = () => (n === 12 ? router.push('/id') : router.push({ pathname: '/step/[n]', params: { n: String(n + 1) } }));
   return (
     <Page
       header={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>

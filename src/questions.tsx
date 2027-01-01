@@ -2,6 +2,7 @@ import Slider from '@react-native-community/slider';
 import { useState } from 'react';
 import { Image, Pressable, View } from 'react-native';
 import { Icon } from './icons';
+import { ageFrom } from './people';
 import { useApp } from './store';
 import { C } from './theme';
 import { Choice, FieldBox, Input, Note, Pill, RoundButton, Seg, T, people } from './ui';
@@ -22,13 +23,13 @@ const questions: Record<Group, Question[]> = {
   family: [seg('Marital status', ['Single', 'Divorced']), seg('Have children'), seg('Open to living with in-laws')],
   photos: [],
   interests: [],
-  prefs1: [seg('Partner willing to relocate', ['Yes', 'No', 'Either']), seg('Open to divorced')],
+  prefs1: [seg('Partner willing to relocate', ['Yes', 'No', 'Either']), seg('Open to divorced'), seg('Partner wears hijab', ['Yes', 'No', 'No preference'])],
   prefs2: [seg('Fine with children'), seg('Live with in-laws'), seg('Partner’s height', ['Shorter than me', 'Taller than me', 'No preference'])],
   prefs3: [pick('Minimum education', ['Any', 'Bachelor’s degree', 'Master’s degree']), pick('Partner’s ethnicity', ['Any', 'Same as mine'])],
 };
 export const steps: { group: Group; title: string; sub: string }[] = [
   { group: 'name', title: 'What’s your name?', sub: 'Matches only see your first name.' },
-  { group: 'age', title: 'Age and height', sub: 'Matches see your age, not your birth date.' },
+  { group: 'age', title: 'Age and height', sub: 'You must be 18 or over. Matches see your age, not your birth date.' },
   { group: 'background', title: 'Your background', sub: 'Shown to your matches.' },
   { group: 'location', title: 'Where you live', sub: 'Helps matchmakers find someone nearby.' },
   { group: 'visa', title: 'Visa and moving', sub: 'Shown to your matches.' },
@@ -40,24 +41,38 @@ export const steps: { group: Group; title: string; sub: string }[] = [
   { group: 'prefs2', title: 'A few more things', sub: 'Only used for matching. Never shown to anyone.' },
   { group: 'prefs3', title: 'Education and background', sub: 'Only used for matching. Never shown to anyone.' },
 ];
-export function useComplete(group: Group): boolean {
-  const { fields, photos, interests } = useApp();
+/** Some questions are only for women, or only for men. */
+const applies = (q: Question, gender: string | undefined): boolean =>
+  q.label === 'Wears hijab' ? gender !== 'Man' : q.label === 'Partner wears hijab' ? gender === 'Man' : true;
+function isComplete(group: Group, { fields, photos, interests }: Pick<ReturnType<typeof useApp>, 'fields' | 'photos' | 'interests'>): boolean {
   if (group === 'photos') return photos > 0;
   if (group === 'interests') return interests.length > 0;
-  return questions[group].every((q) => q.label.includes('(optional)') || !!fields[q.label]?.trim());
+  if (group === 'age' && (ageFrom(fields['Date of birth']) ?? 0) < 18) return false;
+  return questions[group].filter((q) => applies(q, fields.Gender)).every((q) => q.label.includes('(optional)') || !!fields[q.label]?.trim());
+}
+export const useComplete = (group: Group): boolean => isComplete(group, useApp());
+export function useAllComplete(groups: Group[]): boolean {
+  const app = useApp();
+  return groups.every((g) => isComplete(g, app));
 }
 
 export function Questions({ group }: { group: Group }) {
-  const { fields, setField } = useApp();
+  const { fields, setField, verified } = useApp();
   if (group === 'photos') return <Photos />;
   if (group === 'interests') return <Interests />;
   return (
     <>
       {group === 'prefs1' && <Ages />}
-      {questions[group].map((q) => {
+      {questions[group].filter((q) => applies(q, fields.Gender)).map((q) => {
         const value = fields[q.label] ?? '';
         const onChange = (v: string) => setField(q.label, v);
-        if (q.kind === 'text') return <Input key={q.label} label={q.label} value={value} onChangeText={onChange} />;
+        if (q.label === 'Date of birth' && verified) return (
+          <FieldBox key={q.label} label={q.label}>
+            <View accessible accessibilityLabel={`Date of birth, ${value}. Checked against your ID, can’t be changed`} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 30 }}><T size={16} style={{ flex: 1 }}>{value}</T><Icon name="lock" size={18} /></View>
+            <T size={12} color={C.muted}>Checked against your ID, so it can’t be changed.</T>
+          </FieldBox>
+        );
+        if (q.kind === 'text') return <Input key={q.label} label={q.label} value={value} onChangeText={onChange} placeholder={q.label === 'Date of birth' ? 'DD / MM / YYYY' : undefined} />;
         const Control = q.kind === 'seg' ? Seg : Choice;
         return <Control key={q.label} label={q.label} options={q.options} value={value} onChange={onChange} />;
       })}
@@ -76,14 +91,14 @@ function Ages() {
   );
 }
 function Photos() {
-  const { photos, setPhotos } = useApp();
+  const { photos, setPhotos, me } = useApp();
   return (
     <>
       <View style={{ flexDirection: 'row', gap: 10 }}>{[0, 1, 2].map((i) => {
         const has = i < photos;
         return (
           <View key={i} accessible accessibilityLabel={has ? `Photo ${i + 1}` : 'Empty photo slot'} style={{ flex: 1, aspectRatio: 0.75, borderRadius: 22, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: has ? C.rose : 'transparent', borderWidth: has ? 0 : 1.5, borderStyle: 'dashed', borderColor: C.outline }}>
-            {has && i === 0 ? <Image source={people.Zahra} style={{ width: '100%', height: '100%' }} resizeMode="cover" /> : <Icon name={has ? 'person' : 'plus'} size={has ? 36 : 28} color={has ? C.ink : C.muted} />}
+            {has && i === 0 ? <Image source={people[me]} style={{ width: '100%', height: '100%' }} resizeMode="cover" /> : <Icon name={has ? 'person' : 'plus'} size={has ? 36 : 28} color={has ? C.ink : C.muted} />}
             {has && <View style={{ position: 'absolute', left: 8, top: 8, backgroundColor: '#fff', borderRadius: 12, paddingHorizontal: 9, paddingVertical: 2 }}><T size={13} w="semi">{i === 0 ? 'Main' : String(i + 1)}</T></View>}
           </View>
         );

@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { goBack, resetTo } from './nav';
-import type { Group } from './questions';
+import { Questions, useAllComplete, type Group } from './questions';
 import { useApp } from './store';
 import { CTA, Heading, Note, Page, Pair, Pill, Popup, Sub } from './ui';
 
@@ -13,20 +13,26 @@ export const sections: Record<EditSection, { title: string; groups: Group[] }> =
   interests: { title: 'Interests', groups: ['interests'] },
 };
 /** A page whose changes go to a matchmaker before they go live. */
-export function ReviewPage({ title, children }: { title: string; children: ReactNode }) {
-  const { setChangesInReview } = useApp();
+export function ReviewPage({ title, groups, intro }: { title: string; groups: Group[]; intro?: string }) {
+  const { submitEdit, snapshot } = useApp();
+  const complete = useAllComplete(groups);
+  const sent = useRef(false);
+  // Leaving without sending puts everything back, so nothing changes without a review.
+  const undo = useRef(snapshot());
+  useEffect(() => { const restore = undo.current; return () => { if (!sent.current) restore(); }; }, []);
   const [confirming, setConfirming] = useState(false);
   return (
-    <Page back={goBack} footer={<CTA title="Save changes" onPress={() => setConfirming(true)} />} popup={confirming && (
+    <Page back={goBack} footer={<CTA title="Save changes" disabled={!complete} onPress={() => setConfirming(true)} />} popup={confirming && (
       <Popup>
         <Heading size={26}>Send your changes for review?</Heading>
-        <Sub style={{ marginTop: 10 }}>A matchmaker will check them. Until they’re approved, your current profile stays live.</Sub>
-        <Pair><Pill title="Not now" outlined onPress={() => setConfirming(false)} /><Pill title="Send for review" onPress={() => { setChangesInReview(true); resetTo('/home'); }} /></Pair>
+        <Sub style={{ marginTop: 10 }}>Your whole profile goes back under review. You won’t get new matches until a matchmaker approves it. A match you already have carries on.</Sub>
+        <Pair><Pill title="Not now" outlined onPress={() => setConfirming(false)} /><Pill title="Send for review" onPress={() => { sent.current = true; submitEdit(); resetTo('/home'); }} /></Pair>
       </Popup>
     )}>
       <Heading size={30}>{title}</Heading>
-      <Note icon="clock" style={{ marginVertical: 14 }}>Saving sends your profile to a matchmaker for a quick check. It stays live until they approve.</Note>
-      {children}
+      <Note icon="clock" style={{ marginVertical: 14 }}>Saving sends your profile to a matchmaker. You won’t get new matches until they approve it.</Note>
+      {intro && <Sub style={{ marginBottom: 16 }}>{intro}</Sub>}
+      {groups.map((g) => <Questions key={g} group={g} />)}
     </Page>
   );
 }

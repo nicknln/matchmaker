@@ -16,7 +16,7 @@ export default function Intro() {
     </>}>
       <View aria-hidden style={{ alignSelf: 'center', marginTop: 8, width: 92, height: 92, borderRadius: 46, backgroundColor: C.rose, alignItems: 'center', justifyContent: 'center' }}><Icon name="person" size={42} /></View>
       <Heading center style={{ marginTop: 16 }}>{'Let’s build\nyour profile.'}</Heading>
-      <Sub center style={{ marginVertical: 12 }}>Short pages with a few questions each, then a quick selfie video. You can leave and come back.</Sub>
+      <Sub center style={{ marginVertical: 12 }}>Short pages with a few questions each, then a check of your ID and a quick selfie video. You can leave and come back.</Sub>
       <Card style={{ paddingVertical: 12 }}>{parts.map((p) => <View key={p} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 6 }}><View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: C.outline }} /><T size={16} w="medium">{p}</T></View>)}</Card>
     </Page>
   );
